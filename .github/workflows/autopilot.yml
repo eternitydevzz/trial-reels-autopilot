@@ -1,0 +1,62 @@
+# Autopilot: mide los trials publicados y, si toca una de tus horas (config.json), publica el siguiente.
+# Lo lanza cron-job.org cada hora (ver INSTALAR.md). El horario de GitHub de abajo es solo de respaldo:
+# GitHub avisa de que sus horarios se pueden retrasar o saltar cuando hay mucha carga.
+name: autopilot
+
+on:
+  schedule:
+    - cron: "7 * * * *"      # minuto 7 de cada hora (UTC), de respaldo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20       # esperar a que Instagram procese un vídeo puede tardar hasta 10 min
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - name: ¿Está configurado?
+        id: listo
+        run: |
+          faltan=""
+          for clave in IG_TOKEN IG_USER_ID SUPABASE_URL SUPABASE_SECRET_KEY; do
+            [ -n "${!clave}" ] || faltan="$faltan $clave"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::notice::Sin configurar (faltan los secretos:$faltan). No se hace nada. Ver INSTALAR.md"
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.listo.outputs.si == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.listo.outputs.si == 'true'
+        with:
+          python-version: "3.12"
+      - name: Medir y publicar si toca
+        if: steps.listo.outputs.si == 'true'
+        # si falla medir, se publica igual
+        run: |
+          python -X utf8 motor/medir.py || echo "::warning::medir falló"
+          python -X utf8 motor/publicar.py
+      - name: Guardar en el repo
+        if: always() && steps.listo.outputs.si == 'true'   # lo publicado se guarda aunque algo falle después
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "datos: autopilot"
+          git pull --rebase
+          git push

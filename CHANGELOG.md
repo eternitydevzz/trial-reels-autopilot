@@ -1,0 +1,14 @@
+# Cambios
+
+Versiones: MAJOR rompe algo, MINOR añade sin romper, PATCH arregla.
+
+## 1.0.0 · 2026-11-26
+
+Primera versión para los alumnos de MaestrIA.
+
+- Ganadores automáticos (top 20 % por visitas, 180 días) agrupando el mismo vídeo por huella de fotogramas, y ganadores a mano desde el panel.
+- Versiones con cambios suaves de encuadre, ritmo, color e inicio, gancho en pantalla estilo "Classic" y pie reescrito por Claude ("Comenta PALABRA" opcional).
+- Publicación como Trial Reel con la API oficial de Instagram (v27.0) desde GitHub Actions, a las horas de `config.json`, con regla de días entre repeticiones y minutos entre subidas.
+- Medición de cada trial y foto a las 24 h; los ganchos aprenden de los resultados de la cuenta.
+- Panel local (Versiones, Ganadores, Resultados, interruptor del autopilot).
+- Instaladores para Mac y Windows, `comprobar.py`, `subir_claves.py` y guía de Meta paso a paso (GUIA-META.md).

@@ -1,0 +1,86 @@
+# Preparar: cada día recalcula los ganadores (si la lista tiene más de 7 días) y monta las versiones que faltan
+# (ffmpeg + Whisper + Claude). Los vídeos van a Supabase; las fichas, a datos/.
+# Lo lanza cron-job.org una vez al día, antes de tu primera hora (ver INSTALAR.md). El horario de abajo es de respaldo.
+name: preparar
+
+on:
+  schedule:
+    - cron: "5 5 * * *"      # 5:05 UTC cada día, de respaldo
+  workflow_dispatch:
+    inputs:
+      videos:
+        description: "Ids de vídeo separados por espacios (vacío = elegir solo)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      VIDEOS: ${{ inputs.videos }}
+    steps:
+      - name: ¿Está configurado?
+        id: listo
+        run: |
+          faltan=""
+          for clave in IG_TOKEN IG_USER_ID ANTHROPIC_API_KEY SUPABASE_URL SUPABASE_SECRET_KEY; do
+            [ -n "${!clave}" ] || faltan="$faltan $clave"
+          done
+          if [ -n "$faltan" ]; then
+            echo "::notice::Sin configurar (faltan los secretos:$faltan). No se hace nada. Ver INSTALAR.md"
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.listo.outputs.si == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.listo.outputs.si == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Instalar ffmpeg
+        if: steps.listo.outputs.si == 'true'
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - name: Instalar paquetes de Python
+        if: steps.listo.outputs.si == 'true'
+        run: python -m pip install -q -r requirements.txt
+      - name: Guardar el modelo de Whisper entre ejecuciones
+        if: steps.listo.outputs.si == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - name: Ganadores (si toca) y preparar
+        if: steps.listo.outputs.si == 'true'
+        # si falla ganadores, se prepara con la lista anterior
+        run: |
+          python -X utf8 motor/ganadores.py --si-toca || echo "::warning::ganadores falló"
+          python -X utf8 motor/preparar.py $VIDEOS
+      - name: Guardar en el repo
+        if: always() && steps.listo.outputs.si == 'true'   # aunque falle un vídeo, se guardan los que salieron bien
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "datos: versiones preparadas"
+          git pull --rebase
+          git push
+      - name: Recordatorio de renovar el token de cron-job.org
+        if: always() && steps.listo.outputs.si == 'true'
+        run: python -X utf8 motor/aviso_token.py

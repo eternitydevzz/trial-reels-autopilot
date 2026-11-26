@@ -1,0 +1,16 @@
+{
+ "cuenta": "@tu_cuenta",
+ "tema": "IA práctica",
+ "idioma": "en español neutro, tono cercano y directo (tutea al lector)",
+ "idioma_audio": "es",
+ "zona": "Europe/Madrid",
+ "horas": [10, 14, 19],
+ "autopilot": false,
+ "dias_entre_repeticiones": 4,
+ "minutos_entre_subidas": 45,
+ "ubicacion_id": null,
+ "gancho_sin": [],
+ "modelo_claude": "claude-opus-5-5",
+ "graph_base": "https://graph.facebook.com/v27.0",
+ "token_cron_caduca": null
+}
