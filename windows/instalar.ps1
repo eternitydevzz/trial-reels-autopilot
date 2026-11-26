@@ -26,6 +26,10 @@ function HayPython312 {
   return ($LASTEXITCODE -eq 0)
 }
 
+# Windows no deja rutas de más de 260 caracteres y alguna librería (anthropic) tiene archivos con nombres muy largos
+$MaxRuta = 100
+if ($Repo.Length -gt $MaxRuta) { Para "la carpeta del proyecto está en una ruta demasiado larga ($($Repo.Length) caracteres; máximo $MaxRuta) y Windows no dejaría instalar las librerías. Mueve la carpeta a una ruta corta (por ejemplo C:\trial-reels) y repite." }
+
 Paso "1/5 Programas (Python 3.12, ffmpeg, gh)"
 if (-not (Hay "git")) { Para "falta Git for Windows (obligatorio). Instálalo: winget install --id Git.Git -e  y vuelve a abrir la terminal." }
 if (-not (Hay "winget")) { Para "falta winget. Actualiza «Instalador de aplicación» desde Microsoft Store." }

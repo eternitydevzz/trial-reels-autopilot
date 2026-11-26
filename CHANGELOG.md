@@ -2,6 +2,10 @@
 
 Versiones: MAJOR rompe algo, MINOR añade sin romper, PATCH arregla.
 
+## 1.0.1 · 2026-11-26
+
+- Windows: el instalador para con un mensaje claro si la carpeta está en una ruta demasiado larga (más de 100 caracteres), en vez de fallar a mitad con un error de pip.
+
 ## 1.0.0 · 2026-11-26
 
 Primera versión para los alumnos de MaestrIA.

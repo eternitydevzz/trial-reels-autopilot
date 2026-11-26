@@ -194,4 +194,5 @@ Baja lo último de tu repo (lo que guardó GitHub) y las librerías.
 - **El panel tarda en abrir con `localhost`**: usa `http://127.0.0.1:8787` (Windows prueba primero IPv6 y tarda unos 2 s más).
 - **La ejecución de GitHub sale en rojo con "tocaba publicar y no hay versiones en cola"**: no hay ganadores disponibles para hoy (cada vídeo descansa 4 días). Añade ganadores a mano en el panel (**Ganadores** → pega el enlace de un reel tuyo) o pon menos horas.
 - **"Sin configurar (faltan los secretos…)"** en GitHub Actions: repite el paso 6.
+- **Windows: «la carpeta del proyecto está en una ruta demasiado larga»** o pip dice *Long Path support*: mueve la carpeta a una ruta corta (por ejemplo `C:\trial-reels`) y repite el instalador. Windows no deja rutas de más de 260 caracteres.
 - **En Windows dice que no encuentra `bash`**: instala Git for Windows y vuelve a abrir la terminal.
