@@ -2,6 +2,10 @@
 
 Versiones: MAJOR rompe algo, MINOR añade sin romper, PATCH arregla.
 
+## 1.0.2 · 2026-11-27
+
+- README más visual: portada animada (GIF), resumen en 4 pasos, diagrama del ciclo, un día con el autopilot, panel, instalación en 9 pasos y secciones plegables.
+
 ## 1.0.1 · 2026-11-26
 
 - Windows: el instalador para con un mensaje claro si la carpeta está en una ruta demasiado larga (más de 100 caracteres), en vez de fallar a mitad con un error de pip.
